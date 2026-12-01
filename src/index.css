@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+@theme {
+  /* Coastal redesign — owner-requested palette (Jan 2026 direction):
+     sun-washed white, soft mist, deep slate, calm teal.
+     Brand gold (#D89D35, sampled from the real logo) is kept for the
+     logo, stars and dark-text badges. Token names are legacy; all
+     values below are the new coastal system. */
+  --color-cream: #fcfdfd;
+  --color-cream-dark: #edf3f4;
+  --color-pine-950: #1e293b;
+  --color-pine-900: #334155;
+  --color-pine-800: #475569;
+  --color-pine-700: #2e7d7b;
+  --color-pine-600: #2e7d7b;
+  --color-sage-50: #f2f6f7;
+  --color-sage-100: #e7eeef;
+  --color-sage-200: #d2dfe1;
+  --color-sage-300: #9fbcc0;
+  --color-clay-400: #3e9a97;
+  --color-clay-500: #2e7d7b;
+  --color-clay-600: #256b69;
+  --color-clay-700: #1e5957;
+  --color-honey-300: #f0c86a;
+  --color-honey-400: #d89d35;
+  --color-honey-500: #b57f24;
+  --color-ink: #1e293b;
+  --color-ink-soft: #5b6b7b;
+
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Soft, airy shadows — never heavy */
+  --shadow-soft: 0 1px 2px rgba(30, 41, 59, 0.04), 0 16px 40px -20px rgba(30, 41, 59, 0.18);
+  --shadow-card: 0 1px 2px rgba(30, 41, 59, 0.05), 0 10px 26px -14px rgba(30, 41, 59, 0.14);
+  --shadow-pop: 0 10px 22px -10px rgba(46, 125, 123, 0.55);
+
+  /* Breezy motion defaults: soft ease, calm durations */
+  --default-transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+  --default-transition-duration: 300ms;
+
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 10s ease-in-out infinite;
+  --animate-spin-slow: spin 22s linear infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+}
+
+/* Hero slider slow zoom */
+@keyframes kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+
+/* Page-load hero entrance (pure CSS, staggered via animation-delay) */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-load {
+  opacity: 0;
+  animation: hero-rise 450ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-cream);
+  color: var(--color-ink);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* grain overlay */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* scroll reveals — gentle fade-and-rise, triggered once via observer */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 450ms cubic-bezier(0.25, 1, 0.5, 1),
+    transform 450ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 100ms; }
+.reveal-delay-2 { transition-delay: 200ms; }
+.reveal-delay-3 { transition-delay: 300ms; }
+
+/* card micro-interaction: gentle upward float + border highlight */
+.lift {
+  transition:
+    transform 300ms cubic-bezier(0.25, 1, 0.5, 1),
+    box-shadow 300ms cubic-bezier(0.25, 1, 0.5, 1),
+    border-color 300ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.lift:hover {
+  transform: translateY(-4px);
+}
+
+/* button micro-interaction: soft lift + smooth color shift */
+.btn-shift {
+  transition:
+    transform 250ms cubic-bezier(0.25, 1, 0.5, 1),
+    background-color 250ms cubic-bezier(0.25, 1, 0.5, 1),
+    color 250ms cubic-bezier(0.25, 1, 0.5, 1),
+    border-color 250ms cubic-bezier(0.25, 1, 0.5, 1),
+    box-shadow 250ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.btn-shift:hover { transform: translateY(-1px); }
+.btn-shift:active { transform: translateY(0); }
+
+/* nav links: clean sliding underline */
+.nav-link {
+  position: relative;
+  transition: color 250ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  height: 2px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--color-clay-500);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 300ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* dotted pattern */
+.dot-grid {
+  background-image: radial-gradient(rgba(46, 125, 123, 0.1) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+/* ticket edge */
+/* Notches are drawn as page-coloured circles clipped by the band's
+   overflow-hidden. No CSS mask: the previous mask version hid the
+   whole band except a thin centre strip. */
+.ticket-edge::before,
+.ticket-edge::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  border-radius: 999px;
+  background: var(--color-cream);
+  z-index: 1;
+  pointer-events: none;
+}
+.ticket-edge::before { left: -12px; }
+.ticket-edge::after { right: -12px; }
+
+/* custom selection */
+::selection {
+  background: var(--color-clay-500);
+  color: #fff;
+}
+
+/* focus visible */
+:focus-visible {
+  outline: 3px solid var(--color-clay-500);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* accordion */
+.faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 400ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.faq-item[data-open="true"] .faq-answer {
+  grid-template-rows: 1fr;
+}
+.faq-inner { overflow: hidden; }
+
+/* marquee pause on hover */
+.marquee-track:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .hero-load { animation: none; opacity: 1; }
+  .animate-marquee,
+  .animate-float,
+  .animate-float-slow,
+  .animate-spin-slow { animation: none; }
+  [class*="kenburns"] { animation: none !important; }
+  .lift:hover, .btn-shift:hover { transform: none; }
+  html { scroll-behavior: auto; }
+}
